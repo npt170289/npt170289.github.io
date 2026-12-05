@@ -27,7 +27,7 @@
   (nút 1, cấp quyền wallet_address) thì Pi API mới cho phép tạo payment tới ví của họ
   — thiếu quyền này sẽ lỗi missing_scope. Admin (thuongsheva) đăng nhập bằng tài khoản
   của mình để lấy accessToken, rồi bấm nút 2 để bắn cả 5 UID, mỗi UID 1 Test-Pi.
-  Trang này gọi /api/pay5uid (pay thật, không còn txid giả).</p>
+  Trang này gọi https://spakhaihoan.vercel.app/api/pay5uid (pay thật, không còn txid giả).</p>
   <button id="btnLogin">1. ĐĂNG NHẬP PI (cấp quyền ví)</button>
   <button id="btnPay">2. BẮN 5 UID</button>
   <div id="myuid">
@@ -44,6 +44,10 @@
   // Pi.authenticate đi nhầm sang Mainnet, app Testnet không tồn tại ở đó -> treo.
   Pi.init({ version: "2.0", sandbox: true });
 
+  // API backend chay tren Vercel (spakhaihoan.vercel.app), con trang nay chay tren
+  // GitHub Pages (npt170289.github.io — domain dang ky trong Portal cua app Spa)
+  // -> goi bang URL tuyet doi, khong dung duong dan tuong doi /api/pay5uid.
+  const API_URL = 'https://spakhaihoan.vercel.app/api/pay5uid';
   // Danh sách 5 UID app Spa Khải Hoàn (lấy từ a2u.html cũ của Spa).
   // Username chỉ là nhãn hiển thị — Pi API chỉ cần UID đúng.
   const TARGET_UIDS = [
@@ -111,7 +115,7 @@
       addLog(`[${i + 1}/5] Đang gửi A2U cho @${user.username} (${user.uid.slice(0, 8)}...)`);
 
       try {
-        const response = await fetch('/api/pay5uid', {
+        const response = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

@@ -56,6 +56,13 @@ const AMOUNT = '1'; // 1 Test-Pi / user, CỐ ĐỊNH (không lấy từ body đ
 const MIN_FEE_STROOPS = 100000;
 
 export default async function handler(req, res) {
+  // CORS: frontend chay tren GitHub Pages (npt170289.github.io — domain dang ky
+  // trong Portal cua app Spa), backend chay tren Vercel (spakhaihoan.vercel.app)
+  // -> khac origin nen phai mo CORS, ke ca preflight OPTIONS.
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ success: false, error: "Method Not Allowed" });
