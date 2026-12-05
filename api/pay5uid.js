@@ -41,7 +41,7 @@ import StellarSdk from '@stellar/stellar-sdk';
 const TARGET_UIDS = [
   { username: "thuongsheva", uid: "cad0a30e-eda3-46b3-a30c-ce71ee898db9" },
   { username: "user-d434faf1", uid: "d434faf1-51ab-48ae-9b2f-e48ea4f699aa" },
-  { username: "user-f27c937e", uid: "f27c937e-a7ae-4bf6-9455-9c7af9d3428f" },
+  { username: "user-2c302760", uid: "2c302760-2e05-498e-8aad-d86a67636757" },
   { username: "user-3f9deec8", uid: "3f9deec8-6ffd-4d69-8efd-ad8303b03236" },
   { username: "user-ba55bc36", uid: "ba55bc36-1364-4e06-b20b-933aa0487909" }
 ];
