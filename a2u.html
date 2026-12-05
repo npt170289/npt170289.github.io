@@ -8,8 +8,12 @@
   <style>
     body { font-family: monospace; background: #111; color: #0f0; padding: 20px; }
     button { padding: 12px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: wait; }
     #log { white-space: pre-wrap; background: #000; padding: 15px; border: 1px solid #0f0; height: 400px; overflow: auto; }
     .note { color: #ff0; }
+    #myuid { display: none; background: #002200; border: 2px solid #0f0; padding: 15px; margin: 10px 0; word-break: break-all; }
+    #myuid .uid { font-size: 20px; font-weight: bold; color: #fff; }
+    #myuid .hint { color: #ff0; }
   </style>
 </head>
 <body>
@@ -26,6 +30,11 @@
   Trang này gọi /api/pay5uid (pay thật, không còn txid giả).</p>
   <button id="btnLogin">1. ĐĂNG NHẬP PI (cấp quyền ví)</button>
   <button id="btnPay">2. BẮN 5 UID</button>
+  <div id="myuid">
+    <div>UID của bạn (app Spa Khải Hoàn):</div>
+    <div class="uid" id="myuidValue"></div>
+    <div class="hint">Chụp màn hình khung này gửi cho admin (thuongsheva) để xác nhận UID trước khi pay.</div>
+  </div>
   <div id="log">Sẵn sàng kết nối...</div>
 
 <script>
@@ -50,18 +59,32 @@
   }
 
   let tokenSession = null;
+  let loginBusy = false;
 
   document.getElementById('btnLogin').onclick = async () => {
+    if (loginBusy) {
+      addLog("Đang chờ xác thực Pi — đừng bấm thêm, hoàn thành bước đăng nhập Pi đang mở (popup/tab mới) rồi quay lại đây.");
+      return;
+    }
+    loginBusy = true;
+    document.getElementById('btnLogin').disabled = true;
     try {
       addLog("Đang yêu cầu xác thực Pi Network (username + payments + wallet_address)...");
+      addLog("Mở link này bằng PI BROWSER để đăng nhập mượt nhất. Nếu dùng Chrome/Safari, Pi sẽ mở tab/popup đăng nhập mới — hoàn thành ở tab đó rồi quay lại đây.");
       const auth = await Pi.authenticate(['username', 'payments', 'wallet_address'], (incompletePayment) => {
         addLog("Phát hiện giao dịch chưa hoàn thành: " + incompletePayment.identifier);
       });
       tokenSession = auth.accessToken;
-      addLog("Đăng nhập thành công! User UID: " + auth.user.uid);
+      addLog("Đăng nhập thành công! User: " + (auth.user.username || "?") + " | UID: " + auth.user.uid);
       addLog("Đã cấp quyền wallet_address cho app — giờ app mới pay A2U được cho tài khoản này.");
+      document.getElementById('myuidValue').textContent = auth.user.uid;
+      document.getElementById('myuid').style.display = 'block';
     } catch (e) {
       addLog("Lỗi đăng nhập: " + e.message);
+      addLog("Nếu trang đứng yên sau dòng này: kiểm tra xem có tab/popup đăng nhập Pi nào đang mở dở không, hoặc mở lại link bằng Pi Browser.");
+    } finally {
+      loginBusy = false;
+      document.getElementById('btnLogin').disabled = false;
     }
   };
 
