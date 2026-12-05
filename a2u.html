@@ -39,7 +39,10 @@
 
 <script>
   const Pi = window.Pi;
-  Pi.init({ version: "2.0", sandbox: false });
+  // Spa là app TESTNET -> sandbox: true (chuẩn Pi SDK; app Mainnet mới dùng false).
+  // Garden Test (app Testnet) cũng dùng sandbox: true. Bản trước để false nên
+  // Pi.authenticate đi nhầm sang Mainnet, app Testnet không tồn tại ở đó -> treo.
+  Pi.init({ version: "2.0", sandbox: true });
 
   // Danh sách 5 UID app Spa Khải Hoàn (lấy từ a2u.html cũ của Spa).
   // Username chỉ là nhãn hiển thị — Pi API chỉ cần UID đúng.
@@ -71,9 +74,16 @@
     try {
       addLog("Đang yêu cầu xác thực Pi Network (username + payments + wallet_address)...");
       addLog("Mở link này bằng PI BROWSER để đăng nhập mượt nhất. Nếu dùng Chrome/Safari, Pi sẽ mở tab/popup đăng nhập mới — hoàn thành ở tab đó rồi quay lại đây.");
-      const auth = await Pi.authenticate(['username', 'payments', 'wallet_address'], (incompletePayment) => {
-        addLog("Phát hiện giao dịch chưa hoàn thành: " + incompletePayment.identifier);
-      });
+      // Timeout 60s: Pi.authenticate treo quá lâu thì báo để bro biết mà thử lại,
+      // thay vì đứng yên không lỗi không gì.
+      const authTimeout = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("Hết 60s chờ xác thực Pi — Pi.authenticate không trả về. Kiểm tra: (1) đã đăng nhập Pi trong Pi Browser chưa, (2) Pi Browser có đang mở đúng link spakhaihoan.vercel.app/a2u.html không, (3) thử tắt mở lại Pi Browser.")), 60000));
+      const auth = await Promise.race([
+        Pi.authenticate(['username', 'payments', 'wallet_address'], (incompletePayment) => {
+          addLog("Phát hiện giao dịch chưa hoàn thành: " + incompletePayment.identifier);
+        }),
+        authTimeout
+      ]);
       tokenSession = auth.accessToken;
       addLog("Đăng nhập thành công! User: " + (auth.user.username || "?") + " | UID: " + auth.user.uid);
       addLog("Đã cấp quyền wallet_address cho app — giờ app mới pay A2U được cho tài khoản này.");
